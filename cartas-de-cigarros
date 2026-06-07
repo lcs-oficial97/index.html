@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cartas de Cigarros - RDR2</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#111;
+  color:#fff;
+  margin:0;
+  padding:0;
+}
+
+/* SPLASH SCREEN */
+#splash{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:#0a0a0a;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.logo{
+  font-size:28px;
+  font-weight:bold;
+  color:#f5c542;
+  margin-bottom:20px;
+}
+
+.loader{
+  width:60px;
+  height:60px;
+  border:5px solid #333;
+  border-top:5px solid #f5c542;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+
+/* APP */
+#app{
+  display:none;
+  padding:20px;
+}
+
+#progressBox{
+  background:#222;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:20px;
+  text-align:center;
+  position:sticky;
+  top:0;
+}
+
+#progressBar{
+  width:100%;
+  height:20px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+#progressFill{
+  height:100%;
+  width:0%;
+  background:#f5c542;
+  transition:0.3s;
+}
+
+.section{
+  background:#222;
+  margin:15px 0;
+  padding:15px;
+  border-radius:10px;
+}
+
+h2{
+  color:#f5c542;
+}
+
+.card{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:8px 0;
+  flex-wrap:wrap;
+}
+
+.card input[type="text"]{
+  background:#333;
+  border:none;
+  padding:6px;
+  border-radius:5px;
+  color:white;
+  width:250px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo">RDR2 CARDS</div>
+  <div class="loader"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<h1>📦 Cartas de Cigarros - Red Dead Redemption 2</h1>
+
+<div id="progressBox">
+  <div id="progressText">Progresso: 0%</div>
+  <div id="progressBar">
+    <div id="progressFill"></div>
+  </div>
+</div>
+
+<div id="container"></div>
+
+</div>
+
+<script>
+
+/* delay da abertura */
+setTimeout(() => {
+  document.getElementById("splash").style.display = "none";
+  document.getElementById("app").style.display = "block";
+}, 2500);
+
+
+/* categorias */
+const categorias = [
+"PISTOLEIROS FAMOSOS",
+"ARTISTAS",
+"VISTAS DA AMÉRICA",
+"JOIAS DA BELEZA",
+"FLORA DA AMÉRICA",
+"ESTRELAS DO PALCO",
+"FAUNA DA AMÉRICA",
+"MARAVILHAS DE VIAGENS",
+"CAMPEÕES MUNDIAIS",
+"INVENÇÕES INCRÍVEIS",
+"CAVALOS",
+"AMERICANOS"
+];
+
+
+const container = document.getElementById("container");
+
+let checkboxes = [];
+
+/* progresso */
+function atualizarProgresso(){
+
+  let total = checkboxes.length;
+  let marcados = checkboxes.filter(c => c.checked).length;
+
+  let percent = Math.round((marcados / total) * 100);
+
+  document.getElementById("progressText").innerText =
+    `Progresso: ${percent}% (${marcados}/${total})`;
+
+  document.getElementById("progressFill").style.width = percent + "%";
+}
+
+/* criar categorias */
+categorias.forEach((cat, i) => {
+
+  const section = document.createElement("div");
+  section.className = "section";
+
+  section.innerHTML = `<h2>${cat}</h2>`;
+
+  for(let j = 1; j <= 12; j++){
+
+    const id = `card_${i}_${j}`;
+    const nomeId = `nome_${i}_${j}`;
+
+    /* checkbox salvo */
+    const savedCheck = localStorage.getItem(id) === "true";
+
+    /* nome salvo */
+    const savedName =
+      localStorage.getItem(nomeId) || `Carta ${j}`;
+
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <input type="checkbox" id="${id}" ${savedCheck ? "checked" : ""}>
+
+      <input 
+        type="text"
+        id="${nomeId}"
+        value="${savedName}"
+        placeholder="Nome da carta"
+      >
+    `;
+
+    section.appendChild(div);
+
+    setTimeout(() => {
+
+      /* checkbox */
+      let box = document.getElementById(id);
+
+      /* campo nome */
+      let inputNome = document.getElementById(nomeId);
+
+      checkboxes.push(box);
+
+      /* salvar checkbox */
+      box.addEventListener("change", () => {
+        localStorage.setItem(id, box.checked);
+        atualizarProgresso();
+      });
+
+      /* salvar nome */
+      inputNome.addEventListener("input", () => {
+        localStorage.setItem(nomeId, inputNome.value);
+      });
+
+      atualizarProgresso();
+
+    }, 0);
+  }
+
+  container.appendChild(section);
+});
+
+</script>
+
+</body>
+</html>
